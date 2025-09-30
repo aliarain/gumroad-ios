@@ -567,22 +567,30 @@ extension LibraryViewController: UISearchBarDelegate {
 
 extension LibraryViewController: UITableViewDelegate, UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return skeletonView.isHidden ? (productsToShow.count + 2) : 0
+        if skeletonView.isHidden {
+            // Calculate rows based on whether we have recently viewed products
+            let headerRows = recentlyViewedProducts.isEmpty ? 0 : 1
+            return productsToShow.count + headerRows
+        }
+        return 0
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        if indexPath.row == 0 {
+        // Only show carousel if we have recently viewed products
+        if !recentlyViewedProducts.isEmpty && indexPath.row == 0 {
             productCarouselCell.configure(products: recentlyViewedProducts)
             return productCarouselCell
-        } else if indexPath.row == 1 {
-            return resultsCell
         }
+        
+        // Adjust the index for product cells based on whether we're showing the carousel
+        let productIndex = recentlyViewedProducts.isEmpty ? indexPath.row : indexPath.row - 1
+        
         guard let cell = tableView.dequeueReusableCell(withIdentifier: ProductTableViewCell.identifier) as? ProductTableViewCell else {
             fatalError("The nib is not an instance of \(ProductTableViewCell.identifier).")
         }
         cell.selectionStyle = .none
         cell.delegate = self
-        cell.configure(with: productsToShow[indexPath.row - 2])
+        cell.configure(with: productsToShow[productIndex])
         return cell
     }
     
@@ -591,11 +599,15 @@ extension LibraryViewController: UITableViewDelegate, UITableViewDataSource {
             toggleFilterView(forceClose: true)
             return
         }
-        if [0, 1].contains(indexPath.row) {
+        
+        // Skip selection for carousel row
+        if !recentlyViewedProducts.isEmpty && indexPath.row == 0 {
             return
         }
+        
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        let product = productsToShow[indexPath.row - 2]
+        let productIndex = recentlyViewedProducts.isEmpty ? indexPath.row : indexPath.row - 1
+        let product = productsToShow[productIndex]
         showProduct(product: product)
     }
     

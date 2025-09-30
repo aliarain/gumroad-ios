@@ -51,7 +51,7 @@
         stream = aStream;
         contentLength = aContentLength;
         fileName = [aFileName copy];
-        contentType2 = @"application/octet-stream"; // DEFAULT if not assigned by property
+        contentType = @"application/octet-stream"; // DEFAULT if not assigned by property
     }
     return self;
 }
@@ -59,7 +59,7 @@
 
 #pragma mark Accessors
 
-@synthesize stream, contentLength, fileName, contentType2;
+@synthesize stream, contentLength, fileName, contentType;
 
 
 @end
